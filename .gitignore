@@ -1,0 +1,12 @@
+# build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# local data
+*.db
+*.zip

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- YouTube refuses to play embedded videos that arrive without a referrer, so say who we are. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #player { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="player"></div>
+<script>
+  // The app listens for these messages: ready | playing | ended | error:<code>
+  function post(message) {
+    if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(message);
+  }
+
+  var videoId = new URLSearchParams(location.search).get('v');
+
+  var tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = function () { post('error:script'); };      // offline / blocked
+  document.head.appendChild(tag);
+
+  // called by the YouTube script once it has loaded
+  function onYouTubeIframeAPIReady() {
+    new YT.Player('player', {
+      videoId: videoId,
+      width: '100%',
+      height: '100%',
+      playerVars: { rel: 0, modestbranding: 1, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: function () { post('ready'); },
+        onStateChange: function (e) {
+          if (e.data === 1) post('playing');     // the viewer pressed play
+          if (e.data === 0) post('ended');
+        },
+        onError: function (e) { post('error:' + e.data); }
+      }
+    });
+  }
+</script>
+</body>
+</html>
